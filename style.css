@@ -1,0 +1,390 @@
+/* ── Reset & base ──────────────────────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0a0c10;
+  --surface:   #111520;
+  --border:    #1e2535;
+  --text:      #d4dff0;
+  --muted:     #5a6a88;
+  --accent:    #e8a020;
+  --ra-gold:   #f0b030;
+}
+
+html { font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+
+header {
+  padding: 1.5rem 2rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo-ra {
+  color: var(--ra-gold);
+  font-style: italic;
+}
+
+.logo-rest {
+  color: var(--text);
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.last-updated {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ── Main grid ─────────────────────────────────────────────────────────────── */
+
+main {
+  flex: 1;
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 2rem;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "rating  flare"
+    "image   image"
+    "regions scales";
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.4rem 1.6rem;
+}
+
+.card h2 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.rating-card  { grid-area: rating; }
+.flare-card   { grid-area: flare; }
+.image-card   { grid-area: image; }
+.regions-card { grid-area: regions; }
+.scales-card  { grid-area: scales; }
+
+/* ── Rating card ───────────────────────────────────────────────────────────── */
+
+.rating-display {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.rating-stars {
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  color: var(--ra-gold);
+  transition: color 0.4s;
+}
+
+.rating-label {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.rating-detail {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── Flare card ────────────────────────────────────────────────────────────── */
+
+.flare-display {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.flare-class {
+  font-size: 3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: color 0.4s;
+}
+
+.flare-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.4;
+  max-width: 200px;
+}
+
+.flux-bar-wrap { margin-top: 0.5rem; }
+
+.flux-bar-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.3rem;
+}
+
+.flux-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.6s, background 0.4s;
+}
+
+.flux-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 0 2px;
+}
+
+/* ── SUVI image card ───────────────────────────────────────────────────────── */
+
+.wavelength-picker {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.wl-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.wl-btn .wl-hint {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  margin-left: 0.3rem;
+}
+
+.wl-btn:hover,
+.wl-btn.active {
+  border-color: var(--ra-gold);
+  color: var(--ra-gold);
+}
+
+.suvi-wrap {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  max-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#suvi-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.suvi-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.image-credit {
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ── Active regions ────────────────────────────────────────────────────────── */
+
+.regions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.region-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.region-id {
+  font-weight: 700;
+  color: var(--ra-gold);
+  font-size: 0.8rem;
+}
+
+.region-loc {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.region-class {
+  font-weight: 600;
+}
+
+.region-probs {
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+}
+
+.prob-c { color: #88ccff; }
+.prob-m { color: #ff8800; }
+.prob-x { color: #ff4444; }
+
+.no-regions, .loading {
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 0.5rem 0;
+}
+
+/* ── Scales card ───────────────────────────────────────────────────────────── */
+
+.scales-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.scale-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem 0.75rem;
+  text-align: center;
+}
+
+.scale-letter {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.scale-name {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin: 0.25rem 0 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.scale-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.scale-prob {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  line-height: 1.4;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 1rem 2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+footer a {
+  color: var(--ra-gold);
+  text-decoration: none;
+}
+
+footer a:hover { text-decoration: underline; }
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 680px) {
+  main {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "rating"
+      "flare"
+      "image"
+      "regions"
+      "scales";
+    padding: 1rem;
+  }
+
+  header {
+    padding: 1rem;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .last-updated { margin-left: 0; }
+
+  .scales-grid { grid-template-columns: 1fr 1fr 1fr; }
+
+  .region-row {
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+  }
+
+  .region-probs { grid-column: 1 / -1; }
+}
