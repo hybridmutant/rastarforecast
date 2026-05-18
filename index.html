@@ -48,6 +48,12 @@
     <!-- Active regions -->
     <section class="card regions-card">
       <h2>Active Regions Today</h2>
+      <div class="regions-legend">
+        <span class="prob-c">C</span> minor flare &nbsp;·&nbsp;
+        <span class="prob-m">M</span> significant flare &nbsp;·&nbsp;
+        <span class="prob-x">X</span> major flare &nbsp;·&nbsp;
+        <span class="legend-note">% = 24h probability</span>
+      </div>
       <div id="regions-list" class="regions-list">
         <div class="loading">Loading…</div>
       </div>
@@ -57,15 +63,24 @@
     <section class="card image-card">
       <h2>Live Sun Image — GOES-18 SUVI</h2>
       <div class="wavelength-picker">
+        <button class="wl-btn wl-btn--sdo" data-wl="HMI">White light <span class="wl-hint">SDO/HMI</span></button>
+        <span class="wl-divider"></span>
         <button class="wl-btn active" data-wl="304">304 Å <span class="wl-hint">chromosphere</span></button>
         <button class="wl-btn" data-wl="171">171 Å <span class="wl-hint">corona</span></button>
         <button class="wl-btn" data-wl="195">195 Å <span class="wl-hint">hot corona</span></button>
+        <button class="wl-btn" data-wl="131">131 Å <span class="wl-hint">flare plasma</span></button>
       </div>
       <div class="suvi-wrap">
         <img id="suvi-img" src="" alt="GOES-18 SUVI solar image" />
         <div class="suvi-overlay" id="suvi-overlay">Loading image…</div>
       </div>
-      <div class="image-credit">Image: NOAA/GOES-18 SUVI — updates every ~1 minute during activity</div>
+      <div class="image-credit" id="image-credit">Image: NOAA/GOES-18 SUVI — updates every ~1 minute during activity</div>
+    </section>
+
+    <!-- NOAA forecast discussion -->
+    <section class="card forecast-card">
+      <h2>NOAA Forecast Discussion <span id="forecast-issued" class="forecast-issued"></span></h2>
+      <pre id="forecast-text" class="forecast-text">Loading…</pre>
     </section>
 
     <!-- Space weather scales -->
@@ -99,6 +114,15 @@
     <p>Data provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a> and GOES-18 SUVI. Not affiliated with or endorsed by NOAA.</p>
     <p>Auto-refreshes every 5 minutes.</p>
   </footer>
+
+  <!-- AR lightbox -->
+  <div id="ar-lightbox" class="ar-lightbox" role="dialog" aria-modal="true" aria-label="White light solar image with active region labels">
+    <div class="ar-lightbox-inner">
+      <img id="ar-lightbox-img" src="" alt="SDO/HMI white light full size" />
+      <svg id="ar-lightbox-svg" class="ar-lightbox-svg" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="ar-lightbox-caption">SDO/HMI white light — active regions labelled by M-flare probability &nbsp;·&nbsp; click outside to close</div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

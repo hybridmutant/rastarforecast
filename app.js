@@ -1,7 +1,22 @@
 const SWPC = 'https://services.swpc.noaa.gov';
 
+// SDO HMI 1024×1024 image geometry
+const HMI_CX = 512;
+const HMI_CY = 512;
+const HMI_R  = 490;
+
+let lastRegions = [];
+
 const SUVI_URL = wl =>
   `${SWPC}/images/animations/suvi/primary/${wl}/latest.png?_=${Date.now()}`;
+
+const SDO_HMI_URL =
+  `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
+
+const IMAGE_CREDIT = {
+  suvi: 'Image: NOAA/GOES-18 SUVI — updates every ~1 minute during activity',
+  hmi:  'Image: NASA/SDO HMI white light continuum — updates every ~15 minutes',
+};
 
 // ── Flare classification ──────────────────────────────────────────────────────
 
@@ -88,7 +103,118 @@ function setFlare(flux) {
   return info;
 }
 
+
+// ── AR lightbox ───────────────────────────────────────────────────────────────
+
+function parseLocation(loc) {
+  const m = loc && loc.match(/([NS])(\d+)([EW])(\d+)/);
+  if (!m) return null;
+  const lat = parseInt(m[2]) * (m[1] === 'N' ? 1 : -1);
+  const lon = parseInt(m[4]) * (m[3] === 'W' ? 1 : -1);
+  return { lat, lon };
+}
+
+function heliographicToPixel(lat, lon) {
+  const latR = lat * Math.PI / 180;
+  const lonR = lon * Math.PI / 180;
+  return {
+    x: HMI_CX + HMI_R * Math.sin(lonR) * Math.cos(latR),
+    y: HMI_CY - HMI_R * Math.sin(latR),
+  };
+}
+
+
+function drawARLabels(svg, regions) {
+  svg.innerHTML = '';
+  if (!regions || regions.length === 0) return;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const notable = [...regions]
+    .sort((a, b) => (b.m_flare_probability || 0) - (a.m_flare_probability || 0))
+    .slice(0, 15);
+
+  const items = notable.map(r => {
+    const pos = parseLocation(r.location);
+    if (!pos) return null;
+    const { x, y } = heliographicToPixel(pos.lat, pos.lon);
+    const anchor = x > HMI_CX ? 'end' : 'start';
+    return { r, cx: x, cy: y, x: x > HMI_CX ? x - 16 : x + 16, y: y - 16, anchor };
+  }).filter(Boolean);
+
+  items.forEach(({ r, cx, cy, x, y, anchor }) => {
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', x.toFixed(1));
+    text.setAttribute('y', y.toFixed(1));
+    text.setAttribute('text-anchor', anchor);
+    text.setAttribute('class', 'ar-label');
+    text.textContent = `AR${r.region}`;
+    svg.appendChild(text);
+  });
+}
+
+function openLightbox() {
+  const lb    = document.getElementById('ar-lightbox');
+  const img   = document.getElementById('ar-lightbox-img');
+  const svg   = document.getElementById('ar-lightbox-svg');
+
+  img.src = `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
+  drawARLabels(svg, lastRegions);
+  lb.classList.add('open');
+  document.addEventListener('keydown', closeLightboxOnEsc);
+}
+
+function closeLightbox() {
+  document.getElementById('ar-lightbox').classList.remove('open');
+  document.removeEventListener('keydown', closeLightboxOnEsc);
+}
+
+function closeLightboxOnEsc(e) {
+  if (e.key === 'Escape') closeLightbox();
+}
+
+document.getElementById('ar-lightbox').addEventListener('click', function(e) {
+  if (e.target === this || e.target === this.querySelector('.ar-lightbox-caption')) closeLightbox();
+});
+
+function decodeMcIntosh(cls) {
+  if (!cls || cls.length < 1) return null;
+
+  const z = {
+    A: 'single spot, no bipolar structure',
+    B: 'bipolar group, no penumbra',
+    C: 'bipolar, one spot has penumbra',
+    D: 'bipolar, both spots have penumbra (small group)',
+    E: 'bipolar, both spots have penumbra (medium group)',
+    F: 'bipolar, both spots have penumbra (large complex group)',
+    H: 'single large spot with penumbra',
+  };
+
+  const p = {
+    x: 'no penumbra',
+    r: 'rudimentary penumbra',
+    s: 'small symmetric penumbra',
+    a: 'small asymmetric penumbra',
+    h: 'large symmetric penumbra',
+    k: 'large asymmetric penumbra',
+  };
+
+  const c = {
+    x: 'no interior spots',
+    o: 'few interior spots',
+    i: 'mixed polarity interior spots',
+    c: 'complex mixed-polarity interior',
+  };
+
+  const parts = [];
+  if (z[cls[0]]) parts.push(z[cls[0]]);
+  if (cls[1] && p[cls[1]]) parts.push(p[cls[1]]);
+  if (cls[2] && c[cls[2]]) parts.push(c[cls[2]]);
+
+  return parts.length ? `McIntosh ${cls}: ${parts.join(', ')}` : `McIntosh class ${cls}`;
+}
+
 function setRegions(regions) {
+  lastRegions = regions || [];
   const el = document.getElementById('regions-list');
   if (!regions || regions.length === 0) {
     el.innerHTML = '<div class="no-regions">No active regions reported today.</div>';
@@ -99,7 +225,7 @@ function setRegions(regions) {
     <div class="region-row">
       <div class="region-id">AR${r.region}</div>
       <div class="region-loc">${r.location || '—'}</div>
-      <div class="region-class">${r.spot_class || '—'}</div>
+      <div class="region-class" ${r.spot_class ? `title="${decodeMcIntosh(r.spot_class)}"` : ''}>${r.spot_class || '—'}</div>
       <div class="region-probs">
         <span class="prob-c" title="C-flare probability">C: ${r.c_flare_probability ?? '—'}%</span>
         <span class="prob-m" title="M-flare probability">M: ${r.m_flare_probability ?? '—'}%</span>
@@ -134,12 +260,25 @@ function setScales(scales) {
 function setSuvi(wl) {
   const img = document.getElementById('suvi-img');
   const overlay = document.getElementById('suvi-overlay');
+  const credit = document.getElementById('image-credit');
+
   overlay.textContent = 'Loading image…';
   overlay.style.display = 'flex';
   img.src = '';
   img.onload = () => { overlay.style.display = 'none'; };
   img.onerror = () => { overlay.textContent = 'Image unavailable'; };
-  img.src = SUVI_URL(wl);
+
+  if (wl === 'HMI') {
+    img.src = `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
+    credit.textContent = IMAGE_CREDIT.hmi + ' — click image for labelled full-size view';
+    img.style.cursor = 'zoom-in';
+    img.onclick = openLightbox;
+  } else {
+    img.src = SUVI_URL(wl);
+    credit.textContent = IMAGE_CREDIT.suvi;
+    img.style.cursor = '';
+    img.onclick = null;
+  }
 }
 
 function setUpdated() {
@@ -155,6 +294,23 @@ async function fetchJSON(path) {
   return res.json();
 }
 
+async function fetchForecastDiscussion() {
+  const res = await fetch(`${SWPC}/text/discussion.txt`);
+  if (!res.ok) return;
+  const raw = await res.text();
+
+  const lines = raw.split('\n');
+  const issued = (lines.find(l => l.startsWith(':Issued:')) || '').replace(':Issued:', '').trim();
+  const body = lines
+    .filter(l => !l.startsWith(':') && !l.startsWith('#'))
+    .map(l => l.startsWith('.') ? l.slice(1) : l)
+    .join('\n')
+    .trim();
+
+  document.getElementById('forecast-issued').textContent = issued ? `— issued ${issued}` : '';
+  document.getElementById('forecast-text').textContent = body;
+}
+
 async function refresh() {
   try {
     const [xrays, regions, scales] = await Promise.all([
@@ -168,9 +324,13 @@ async function refresh() {
     const latestFlux = longBand[longBand.length - 1]?.flux ?? 1e-8;
     const fluxInfo = setFlare(latestFlux);
 
-    setRegions(regions);
+    // Regions API returns weeks of history — keep only the most recent date
+    const latestDate = regions.reduce((max, r) => r.observed_date > max ? r.observed_date : max, '');
+    const todayRegions = regions.filter(r => r.observed_date === latestDate);
+
+    setRegions(todayRegions);
     setScales(scales);
-    setRating(calcRating(regions, fluxInfo));
+    setRating(calcRating(todayRegions, fluxInfo));
     setUpdated();
 
   } catch (err) {
@@ -195,5 +355,7 @@ document.querySelectorAll('.wl-btn').forEach(btn => {
 
 setSuvi(currentWl);
 refresh();
-setInterval(refresh, 5 * 60 * 1000);   // refresh data every 5 minutes
-setInterval(() => setSuvi(currentWl), 60 * 1000);  // refresh image every 1 minute
+fetchForecastDiscussion();
+setInterval(refresh, 5 * 60 * 1000);
+setInterval(fetchForecastDiscussion, 60 * 60 * 1000);  // discussion updates ~once per hour
+setInterval(() => setSuvi(currentWl), 60 * 1000);
