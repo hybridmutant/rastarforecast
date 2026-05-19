@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rastarforecast — Solar Imaging Dashboard</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -119,11 +120,25 @@
       </div>
     </section>
 
+    <!-- Aurora forecast -->
+    <section class="card aurora-card">
+      <h2>Aurora Oval Forecast <span id="aurora-forecast-time" class="forecast-issued"></span></h2>
+      <div class="aurora-hemi-picker">
+        <button class="hemi-btn active" data-hemi="north">Northern</button>
+        <button class="hemi-btn" data-hemi="south">Southern</button>
+      </div>
+      <div class="aurora-wrap">
+        <img id="aurora-img" src="" alt="NOAA aurora oval forecast" />
+        <div class="aurora-overlay" id="aurora-overlay">Loading…</div>
+      </div>
+      <div class="image-credit">Image: NOAA SWPC Ovation model — click for full size</div>
+    </section>
+
   </main>
 
   <footer>
     <p>
-      Space weather data and GOES-18 SUVI imagery provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>. &nbsp;·&nbsp;
+      Space weather data, GOES-18 SUVI imagery, and aurora oval forecast (Ovation model) provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>. &nbsp;·&nbsp;
       White light solar imagery provided by <a href="https://sdo.gsfc.nasa.gov" target="_blank" rel="noopener">NASA Solar Dynamics Observatory</a> (SDO/HMI).
     </p>
     <p>Not affiliated with or endorsed by NOAA or NASA. Auto-refreshes every 5 minutes.</p>
