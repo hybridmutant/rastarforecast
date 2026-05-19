@@ -372,6 +372,45 @@ function setUpdated() {
   document.getElementById('last-updated').textContent = now.toUTCString();
 }
 
+// ── Aurora ────────────────────────────────────────────────────────────────────
+
+const AURORA_URL = hemi =>
+  `https://services.swpc.noaa.gov/images/animations/ovation/${hemi}/latest.jpg?_=${Date.now()}`;
+
+let currentHemi = 'north';
+
+function setAuroraImage(hemi) {
+  const img     = document.getElementById('aurora-img');
+  const overlay = document.getElementById('aurora-overlay');
+  overlay.style.display = 'flex';
+  img.onload  = () => { overlay.style.display = 'none'; };
+  img.onerror = () => { overlay.textContent = 'Image unavailable'; };
+  img.onclick = () => window.open(AURORA_URL(hemi), '_blank');
+  img.src = AURORA_URL(hemi);
+}
+
+async function fetchAurora() {
+  setAuroraImage(currentHemi);
+  try {
+    const data = await fetchJSON('/json/ovation_aurora_latest.json');
+    const forecastTime = data['Forecast Time'];
+    if (forecastTime) {
+      const dt = new Date(forecastTime);
+      document.getElementById('aurora-forecast-time').textContent =
+        `— forecast ${dt.toUTCString()}`;
+    }
+  } catch (e) { /* forecast time is decorative — fail silently */ }
+}
+
+document.querySelectorAll('.hemi-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.hemi-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentHemi = btn.dataset.hemi;
+    setAuroraImage(currentHemi);
+  });
+});
+
 // ── Data fetching ─────────────────────────────────────────────────────────────
 
 async function fetchJSON(path) {
@@ -547,6 +586,8 @@ document.querySelectorAll('.wl-btn').forEach(btn => {
 setSuvi(currentWl);
 refresh();
 fetchForecastDiscussion();
+fetchAurora();
 setInterval(refresh, 5 * 60 * 1000);
-setInterval(fetchForecastDiscussion, 60 * 60 * 1000);  // discussion updates ~once per hour
+setInterval(fetchForecastDiscussion, 60 * 60 * 1000);
+setInterval(fetchAurora, 10 * 60 * 1000);
 setInterval(() => setSuvi(currentWl), 60 * 1000);

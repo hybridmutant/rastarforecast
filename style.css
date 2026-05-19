@@ -71,7 +71,7 @@ main {
   grid-template-areas:
     "rating   rating"
     "flare    proton"
-    "image    image"
+    "image    aurora"
     "forecast scales"
     "regions  regions";
   max-width: 1100px;
@@ -104,6 +104,7 @@ main {
 .regions-card  { grid-area: regions; }
 .scales-card   { grid-area: scales; }
 .forecast-card { grid-area: forecast; }
+.aurora-card   { grid-area: aurora; }
 
 /* ── Rating card ───────────────────────────────────────────────────────────── */
 
@@ -201,10 +202,11 @@ main {
   border: 1px solid var(--border);
   color: var(--muted);
   border-radius: 6px;
-  padding: 0.35rem 0.8rem;
-  font-size: 0.85rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
+  white-space: nowrap;
 }
 
 .wl-divider {
@@ -401,6 +403,61 @@ main {
   scrollbar-color: var(--border) transparent;
 }
 
+/* ── Aurora card ───────────────────────────────────────────────────────────── */
+
+.aurora-hemi-picker {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.hemi-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.hemi-btn:hover,
+.hemi-btn.active {
+  border-color: #88aaff;
+  color: #88aaff;
+}
+
+.aurora-wrap {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#aurora-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  cursor: zoom-in;
+}
+
+.aurora-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 /* ── AR lightbox ───────────────────────────────────────────────────────────── */
 
 .ar-lightbox {
@@ -484,6 +541,7 @@ footer a:hover { text-decoration: underline; }
       "flare"
       "proton"
       "image"
+      "aurora"
       "forecast"
       "scales"
       "regions";
