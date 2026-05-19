@@ -1,32 +1,66 @@
 # Rastarforecast
 
-A solar imaging forecast dashboard for astrophotographers. Shows real-time data from GOES-18 and NOAA space weather services so you know whether the sun is worth imaging right now.
+A solar imaging forecast dashboard for astrophotographers. Shows real-time space weather data so you know whether the sun is worth imaging right now and what to look for.
 
 ## What it shows
 
-- Live SUVI (Solar Ultraviolet Imager) imagery from GOES-18 in three EUV wavelengths
-- Current X-ray flux level and flare class
-- Active solar regions with flare probabilities
-- Simple imaging conditions rating
+### Imaging conditions
+
+- Overall imaging conditions rating (1–5 stars) based on active region count and flare probability
+
+### X-ray activity
+
+- Current flare class (A/B/C/M/X) with sub-class detail
+- 6-hour log-scale X-ray flux sparkline with flare class band shading
+- Link to full NOAA X-ray history
+
+### Proton flux
+
+- Current S-scale radiation storm level
+- 6-hour log-scale proton flux sparkline (≥10 MeV) with S1–S4 threshold bands
+- Link to full NOAA proton history
+
+### Solar imagery
+
+- Live GOES-18 SUVI images in four EUV wavelengths: 304 Å (chromosphere), 171 Å (corona), 195 Å (hot corona), 131 Å (flare plasma)
+- NASA SDO/HMI white light image — click to open a full-size labelled view with active region positions projected using heliographic coordinates
+
+### Active regions
+
+- Today's active regions with location, McIntosh sunspot classification (hover for plain-English decode), and 24h C/M/X flare probabilities
+
+### Space weather scales
+
+- Current G/S/R scale levels with 24-hour forecasts
+
+### NOAA Forecast Discussion
+
+- Live narrative forecast text from NOAA SWPC, refreshes hourly
 
 ## Data sources
 
-All data is sourced from NOAA's open data dissemination programme — no API keys, no registration required.
+All data is open and freely available — no API keys or registration required.
 
-- **GOES-18 SUVI imagery** — [NOAA SUVI](https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi)
-- **X-ray flux** — GOES primary X-ray sensor via services.swpc.noaa.gov
-- **Space weather scales** — NOAA Space Weather Prediction Center (SWPC)
-- **Solar region data** — NOAA SWPC solar region reports
+| Source | Data |
+| --- | --- |
+| [NOAA SWPC](https://www.swpc.noaa.gov) | X-ray flux, proton flux, space weather scales, solar regions, forecast discussion |
+| [NOAA GOES-18 SUVI](https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi) | EUV solar imagery (304, 171, 195, 131 Å) |
+| [NASA SDO/HMI](https://sdo.gsfc.nasa.gov) | White light continuum solar imagery |
 
-Data is provided by NOAA. This project is not affiliated with or endorsed by NOAA.
+This project is not affiliated with or endorsed by NOAA or NASA.
 
 ## Running it
 
-Open `index.html` in a browser. No build step, no server required.
+Open `index.html` directly in a browser, or serve it with any static file server:
+
+```bash
+python3 -m http.server 8000 --bind 0.0.0.0
+```
+
+No build step, no dependencies, no server-side code.
 
 ## Planned features
 
 - Atmospheric seeing forecast by location
-- Activity history chart
 - Alert notifications for M/X flares
 - Multiple day forecast view
