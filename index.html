@@ -28,20 +28,31 @@
       <div class="rating-detail" id="rating-detail"></div>
     </section>
 
-    <!-- Current flare activity -->
+    <!-- Current X-ray activity -->
     <section class="card flare-card">
       <h2>Current X-ray Activity</h2>
       <div class="flare-display">
         <div class="flare-class" id="flare-class">—</div>
         <div class="flare-desc" id="flare-desc">Fetching live data…</div>
       </div>
-      <div class="flux-bar-wrap">
-        <div class="flux-bar-track">
-          <div class="flux-bar-fill" id="flux-bar"></div>
-        </div>
-        <div class="flux-labels">
-          <span>A</span><span>B</span><span>C</span><span>M</span><span>X</span>
-        </div>
+      <svg id="xray-chart" class="xray-chart" viewBox="0 0 400 80" preserveAspectRatio="none" aria-label="6-hour X-ray flux chart"></svg>
+      <div class="xray-chart-footer">
+        <span class="xray-chart-label">6-hour history</span>
+        <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/goes-x-ray-flux" target="_blank" rel="noopener">Full history ↗</a>
+      </div>
+    </section>
+
+    <!-- Proton flux -->
+    <section class="card proton-card">
+      <h2>Proton Flux (&ge;10 MeV)</h2>
+      <div class="flare-display">
+        <div class="flare-class" id="proton-level">—</div>
+        <div class="flare-desc" id="proton-desc">Fetching live data…</div>
+      </div>
+      <svg id="proton-chart" class="xray-chart" viewBox="0 0 400 80" preserveAspectRatio="none" aria-label="6-hour proton flux chart"></svg>
+      <div class="xray-chart-footer">
+        <span class="xray-chart-label">6-hour history</span>
+        <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/goes-proton-flux" target="_blank" rel="noopener">Full history ↗</a>
       </div>
     </section>
 
@@ -111,8 +122,11 @@
   </main>
 
   <footer>
-    <p>Data provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a> and GOES-18 SUVI. Not affiliated with or endorsed by NOAA.</p>
-    <p>Auto-refreshes every 5 minutes.</p>
+    <p>
+      Space weather data and GOES-18 SUVI imagery provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>. &nbsp;·&nbsp;
+      White light solar imagery provided by <a href="https://sdo.gsfc.nasa.gov" target="_blank" rel="noopener">NASA Solar Dynamics Observatory</a> (SDO/HMI).
+    </p>
+    <p>Not affiliated with or endorsed by NOAA or NASA. Auto-refreshes every 5 minutes.</p>
   </footer>
 
   <!-- AR lightbox -->

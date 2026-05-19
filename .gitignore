@@ -1,0 +1,26 @@
+# Claude Code
+.claude/
+
+# Environment / secrets — never commit these
+.env
+.env.*
+*.env
+secrets.*
+config.local.*
+
+# OS clutter
+.DS_Store
+Thumbs.db
+
+# Editor metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# nginx config if drafted locally — may contain server paths
+nginx.conf
+nginx.local.conf
