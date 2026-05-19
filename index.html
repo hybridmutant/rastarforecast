@@ -28,7 +28,7 @@
       <div class="rating-detail" id="rating-detail"></div>
     </section>
 
-    <!-- Current flare activity -->
+    <!-- Current X-ray activity -->
     <section class="card flare-card">
       <h2>Current X-ray Activity</h2>
       <div class="flare-display">
@@ -39,6 +39,20 @@
       <div class="xray-chart-footer">
         <span class="xray-chart-label">6-hour history</span>
         <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/goes-x-ray-flux" target="_blank" rel="noopener">Full history ↗</a>
+      </div>
+    </section>
+
+    <!-- Proton flux -->
+    <section class="card proton-card">
+      <h2>Proton Flux (&ge;10 MeV)</h2>
+      <div class="flare-display">
+        <div class="flare-class" id="proton-level">—</div>
+        <div class="flare-desc" id="proton-desc">Fetching live data…</div>
+      </div>
+      <svg id="proton-chart" class="xray-chart" viewBox="0 0 400 80" preserveAspectRatio="none" aria-label="6-hour proton flux chart"></svg>
+      <div class="xray-chart-footer">
+        <span class="xray-chart-label">6-hour history</span>
+        <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/goes-proton-flux" target="_blank" rel="noopener">Full history ↗</a>
       </div>
     </section>
 
