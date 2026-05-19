@@ -78,7 +78,7 @@ function setRating({ stars, label, detail }) {
   document.getElementById('rating-stars').style.color = colours[stars];
 }
 
-function setFlare(flux) {
+function setFlare(flux, readings) {
   const info = classifyFlux(flux);
   const sub = fluxSubclass(flux, info);
   const desc = {
@@ -93,14 +93,100 @@ function setFlare(flux) {
   document.getElementById('flare-class').style.color = info.colour;
   document.getElementById('flare-desc').textContent = desc[info.cls];
 
-  // Position the bar: map log10(flux) from -8 (A) to -3 (X) across 0–100%
-  const logFlux = Math.log10(Math.max(flux, 1e-9));
-  const pct = Math.min(100, Math.max(0, ((logFlux + 8) / 5) * 100));
-  const bar = document.getElementById('flux-bar');
-  bar.style.width = pct + '%';
-  bar.style.background = info.colour;
-
+  if (readings) drawXrayChart(readings, flux);
   return info;
+}
+
+function drawXrayChart(readings, currentFlux) {
+  const NS  = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('xray-chart');
+  svg.innerHTML = '';
+
+  const W = 400, H = 80, PAD = { t: 4, b: 18, l: 28, r: 4 };
+  const cw = W - PAD.l - PAD.r;
+  const ch = H - PAD.t - PAD.b;
+
+  // Log scale: -9 (floor) to -3 (X ceiling)
+  const LOG_MIN = -9, LOG_MAX = -3;
+  const toY = log => PAD.t + ch * (1 - (log - LOG_MIN) / (LOG_MAX - LOG_MIN));
+  const toX = i  => PAD.l + (i / (readings.length - 1)) * cw;
+
+  // Band fills
+  const bands = [
+    { min: -9, max: -8, colour: '#448888' },  // A
+    { min: -8, max: -7, colour: '#2a5a6a' },  // B
+    { min: -7, max: -6, colour: '#3a6a3a' },  // C
+    { min: -6, max: -5, colour: '#6a5a20' },  // M
+    { min: -5, max: -3, colour: '#6a2a20' },  // X
+  ];
+  bands.forEach(b => {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', PAD.l);
+    rect.setAttribute('y', toY(b.max).toFixed(1));
+    rect.setAttribute('width', cw);
+    rect.setAttribute('height', (toY(b.min) - toY(b.max)).toFixed(1));
+    rect.setAttribute('fill', b.colour);
+    rect.setAttribute('opacity', '0.25');
+    svg.appendChild(rect);
+  });
+
+  // Band labels (A B C M X) on left axis
+  const labels = [
+    { log: -8.5, text: 'A' },
+    { log: -7.5, text: 'B' },
+    { log: -6.5, text: 'C' },
+    { log: -5.5, text: 'M' },
+    { log: -4.0, text: 'X' },
+  ];
+  labels.forEach(l => {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', PAD.l - 3);
+    t.setAttribute('y', (toY(l.log) + 3).toFixed(1));
+    t.setAttribute('text-anchor', 'end');
+    t.setAttribute('fill', '#5a6a88');
+    t.setAttribute('font-size', '8');
+    t.textContent = l.text;
+    svg.appendChild(t);
+  });
+
+  // Time labels (start / now)
+  const timeLabel = (x, text) => {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x);
+    t.setAttribute('y', H - 4);
+    t.setAttribute('text-anchor', x < W / 2 ? 'start' : 'end');
+    t.setAttribute('fill', '#5a6a88');
+    t.setAttribute('font-size', '8');
+    t.textContent = text;
+    svg.appendChild(t);
+  };
+  timeLabel(PAD.l, '−6h');
+  timeLabel(W - PAD.r, 'now');
+
+  // Flux line
+  const points = readings.map((r, i) => {
+    const log = Math.log10(Math.max(r.flux, 1e-9));
+    return `${toX(i).toFixed(1)},${toY(Math.min(Math.max(log, LOG_MIN), LOG_MAX)).toFixed(1)}`;
+  }).join(' ');
+
+  const poly = document.createElementNS(NS, 'polyline');
+  poly.setAttribute('points', points);
+  poly.setAttribute('fill', 'none');
+  poly.setAttribute('stroke', '#d4dff0');
+  poly.setAttribute('stroke-width', '1.2');
+  poly.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(poly);
+
+  // Current value dot
+  const curInfo = classifyFlux(currentFlux);
+  const cx = toX(readings.length - 1);
+  const cy = toY(Math.log10(Math.max(currentFlux, 1e-9)));
+  const dot = document.createElementNS(NS, 'circle');
+  dot.setAttribute('cx', cx.toFixed(1));
+  dot.setAttribute('cy', cy.toFixed(1));
+  dot.setAttribute('r', '3');
+  dot.setAttribute('fill', curInfo.colour);
+  svg.appendChild(dot);
 }
 
 
@@ -322,7 +408,7 @@ async function refresh() {
     // X-ray: use the latest 0.1–0.8nm reading
     const longBand = xrays.filter(r => r.energy === '0.1-0.8nm');
     const latestFlux = longBand[longBand.length - 1]?.flux ?? 1e-8;
-    const fluxInfo = setFlare(latestFlux);
+    const fluxInfo = setFlare(latestFlux, longBand);
 
     // Regions API returns weeks of history — keep only the most recent date
     const latestDate = regions.reduce((max, r) => r.observed_date > max ? r.observed_date : max, '');
