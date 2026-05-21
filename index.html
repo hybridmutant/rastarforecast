@@ -89,6 +89,23 @@
       <div class="image-credit" id="image-credit">Image: NOAA/GOES-18 SUVI — updates every ~1 minute during activity</div>
     </section>
 
+    <!-- Planetary K index -->
+    <section class="card kp-card">
+      <h2>Planetary K Index</h2>
+      <div class="kp-display">
+        <div class="kp-value" id="kp-value">—</div>
+        <div class="kp-info">
+          <div class="kp-label" id="kp-label">Loading…</div>
+          <div class="kp-aurora" id="kp-aurora"></div>
+        </div>
+      </div>
+      <svg id="kp-chart" class="kp-chart" viewBox="0 0 400 80" preserveAspectRatio="none" aria-label="24-hour Kp index bar chart"></svg>
+      <div class="xray-chart-footer">
+        <span class="xray-chart-label">24-hour history (3h intervals)</span>
+        <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">Full history ↗</a>
+      </div>
+    </section>
+
     <!-- NOAA forecast discussion -->
     <section class="card forecast-card">
       <h2>NOAA Forecast Discussion <span id="forecast-issued" class="forecast-issued"></span></h2>

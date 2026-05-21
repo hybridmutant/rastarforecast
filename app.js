@@ -372,6 +372,109 @@ function setUpdated() {
   document.getElementById('last-updated').textContent = now.toUTCString();
 }
 
+// ── Planetary K index ─────────────────────────────────────────────────────────
+
+function kpColour(kp) {
+  if (kp >= 7) return '#ff4444';
+  if (kp >= 5) return '#ff8800';
+  if (kp >= 4) return '#ffcc00';
+  if (kp >= 3) return '#88cc88';
+  return '#448888';
+}
+
+function kpDesc(kp) {
+  if (kp >= 9) return { label: 'Extreme Storm (G5)', aurora: 'Aurora possible to ~30° latitude' };
+  if (kp >= 8) return { label: 'Severe Storm (G4)',  aurora: 'Aurora possible to ~35° latitude' };
+  if (kp >= 7) return { label: 'Strong Storm (G3)',  aurora: 'Aurora possible to ~40° latitude' };
+  if (kp >= 6) return { label: 'Moderate Storm (G2)', aurora: 'Aurora possible to ~45° latitude' };
+  if (kp >= 5) return { label: 'Minor Storm (G1)',   aurora: 'Aurora possible to ~50° latitude' };
+  if (kp >= 4) return { label: 'Active',             aurora: 'Aurora possible at high latitudes (>60°)' };
+  if (kp >= 3) return { label: 'Unsettled',          aurora: 'Aurora at very high latitudes only' };
+  if (kp >= 2) return { label: 'Quiet',              aurora: 'Quiet geomagnetic conditions' };
+  return               { label: 'Very Quiet',         aurora: 'Very quiet geomagnetic conditions' };
+}
+
+function setKp(kpData) {
+  const rows = kpData.filter(r => r.Kp != null);
+  if (rows.length === 0) return;
+
+  const recent = rows.slice(-8);
+  const latest = recent[recent.length - 1].Kp;
+  const colour = kpColour(latest);
+  const { label, aurora } = kpDesc(latest);
+
+  document.getElementById('kp-value').textContent = latest.toFixed(1);
+  document.getElementById('kp-value').style.color = colour;
+  document.getElementById('kp-label').textContent = label;
+  document.getElementById('kp-aurora').textContent = aurora;
+
+  drawKpChart(recent);
+}
+
+function drawKpChart(readings) {
+  const NS  = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('kp-chart');
+  svg.innerHTML = '';
+
+  const W = 400, H = 80, PAD = { t: 4, b: 18, l: 28, r: 4 };
+  const cw = W - PAD.l - PAD.r;
+  const ch = H - PAD.t - PAD.b;
+  const n = readings.length;
+  const barW = cw / n;
+  const KP_MAX = 9;
+
+  const toBarY = kp => PAD.t + ch * (1 - kp / KP_MAX);
+  const toBarH = kp => ch * (kp / KP_MAX);
+
+  // Kp level reference lines
+  [3, 5, 7, 9].forEach(k => {
+    const y = toBarY(k).toFixed(1);
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', PAD.l); line.setAttribute('y1', y);
+    line.setAttribute('x2', W - PAD.r); line.setAttribute('y2', y);
+    line.setAttribute('stroke', '#1e2535');
+    line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', PAD.l - 3);
+    t.setAttribute('y', (parseFloat(y) + 3).toFixed(1));
+    t.setAttribute('text-anchor', 'end');
+    t.setAttribute('fill', '#5a6a88');
+    t.setAttribute('font-size', '8');
+    t.textContent = `K${k}`;
+    svg.appendChild(t);
+  });
+
+  // Bars
+  readings.forEach((r, i) => {
+    const kp = r.Kp;
+    const x = PAD.l + i * barW;
+    const bh = toBarH(kp);
+    const by = PAD.t + ch - bh;
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', (x + 1).toFixed(1));
+    rect.setAttribute('y', by.toFixed(1));
+    rect.setAttribute('width', (barW - 2).toFixed(1));
+    rect.setAttribute('height', bh.toFixed(1));
+    rect.setAttribute('fill', kpColour(kp));
+    rect.setAttribute('opacity', i === n - 1 ? '1' : '0.55');
+    svg.appendChild(rect);
+  });
+
+  // Time labels
+  [[PAD.l, '−24h', 'start'], [W - PAD.r, 'now', 'end']].forEach(([x, text, anchor]) => {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', x);
+    t.setAttribute('y', H - 4);
+    t.setAttribute('text-anchor', anchor);
+    t.setAttribute('fill', '#5a6a88');
+    t.setAttribute('font-size', '8');
+    t.textContent = text;
+    svg.appendChild(t);
+  });
+}
+
 // ── Aurora ────────────────────────────────────────────────────────────────────
 
 const AURORA_URL = hemi =>
@@ -541,11 +644,12 @@ function drawProtonChart(readings, currentFlux) {
 
 async function refresh() {
   try {
-    const [xrays, protons, regions, scales] = await Promise.all([
+    const [xrays, protons, regions, scales, kpIndex] = await Promise.all([
       fetchJSON('/json/goes/primary/xrays-6-hour.json'),
       fetchJSON('/json/goes/primary/integral-protons-6-hour.json'),
       fetchJSON('/json/solar_regions.json'),
       fetchJSON('/products/noaa-scales.json'),
+      fetchJSON('/products/noaa-planetary-k-index.json'),
     ]);
 
     // X-ray: use the latest 0.1–0.8nm reading
@@ -560,6 +664,7 @@ async function refresh() {
     setProton(protons);
     setRegions(todayRegions);
     setScales(scales);
+    setKp(kpIndex);
     setRating(calcRating(todayRegions, fluxInfo));
     setUpdated();
 
