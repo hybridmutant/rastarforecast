@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rastarforecast — Solar Imaging Dashboard</title>
+  <meta name="description" content="Live solar imaging forecast for astrophotographers: X-ray flares, proton flux, active regions, GOES-18 SUVI and SDO imagery, Kp index and aurora oval, from NOAA and NASA data.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rastarforecast — Solar Imaging Dashboard">
+  <meta property="og:description" content="Is the sun worth imaging right now? Live space weather and solar imagery from NOAA and NASA.">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -162,7 +168,7 @@
   </footer>
 
   <!-- AR lightbox -->
-  <div id="ar-lightbox" class="ar-lightbox" role="dialog" aria-modal="true" aria-label="White light solar image with active region labels">
+  <div id="ar-lightbox" class="ar-lightbox" tabindex="-1" role="dialog" aria-modal="true" aria-label="White light solar image with active region labels">
     <div class="ar-lightbox-inner">
       <img id="ar-lightbox-img" src="" alt="SDO/HMI white light full size" />
       <svg id="ar-lightbox-svg" class="ar-lightbox-svg" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"></svg>
