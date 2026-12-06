@@ -610,3 +610,14 @@ footer a:hover { text-decoration: underline; }
 
   .region-probs { grid-column: 1 / -1; }
 }
+
+/* Keyboard focus: show a ring on the clickable white-light image; the lightbox itself
+   only takes focus so Escape works, so it needs no ring. */
+#suvi-img:focus-visible {
+  outline: 2px solid var(--accent, #d4a017);
+  outline-offset: 2px;
+}
+
+.ar-lightbox:focus {
+  outline: none;
+}

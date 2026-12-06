@@ -10,7 +10,7 @@ let lastRegions = [];
 const SUVI_URL = wl =>
   `${SWPC}/images/animations/suvi/primary/${wl}/latest.png?_=${Date.now()}`;
 
-const SDO_HMI_URL =
+const SDO_HMI_URL = () =>
   `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
 
 const IMAGE_CREDIT = {
@@ -243,16 +243,27 @@ function openLightbox() {
   const img   = document.getElementById('ar-lightbox-img');
   const svg   = document.getElementById('ar-lightbox-svg');
 
-  img.src = `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
+  img.src = SDO_HMI_URL();
   drawARLabels(svg, lastRegions);
   lb.classList.add('open');
+  lb.focus();
   document.addEventListener('keydown', closeLightboxOnEsc);
 }
 
 function closeLightbox() {
   document.getElementById('ar-lightbox').classList.remove('open');
   document.removeEventListener('keydown', closeLightboxOnEsc);
+  // Give focus back to the image that opened it, for keyboard users.
+  document.getElementById('suvi-img').focus();
 }
+
+// Enter or Space on the white-light image opens the lightbox, like a click.
+document.getElementById('suvi-img').addEventListener('keydown', e => {
+  if (currentWl === 'HMI' && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    openLightbox();
+  }
+});
 
 function closeLightboxOnEsc(e) {
   if (e.key === 'Escape') closeLightbox();
@@ -299,26 +310,41 @@ function decodeMcIntosh(cls) {
   return parts.length ? `McIntosh ${cls}: ${parts.join(', ')}` : `McIntosh class ${cls}`;
 }
 
+// Build an element with text content only. Feed data never goes through innerHTML, so
+// nothing in it can be interpreted as markup.
+function el(tag, className, text, title) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  if (title) node.title = title;
+  return node;
+}
+
 function setRegions(regions) {
   lastRegions = regions || [];
-  const el = document.getElementById('regions-list');
+  const list = document.getElementById('regions-list');
   if (!regions || regions.length === 0) {
-    el.innerHTML = '<div class="no-regions">No active regions reported today.</div>';
+    list.replaceChildren(el('div', 'no-regions', 'No active regions reported today.'));
     return;
   }
 
-  el.innerHTML = regions.map(r => `
-    <div class="region-row">
-      <div class="region-id">AR${r.region}</div>
-      <div class="region-loc">${r.location || '—'}</div>
-      <div class="region-class" ${r.spot_class ? `title="${decodeMcIntosh(r.spot_class)}"` : ''}>${r.spot_class || '—'}</div>
-      <div class="region-probs">
-        <span class="prob-c" title="C-flare probability">C: ${r.c_flare_probability ?? '—'}%</span>
-        <span class="prob-m" title="M-flare probability">M: ${r.m_flare_probability ?? '—'}%</span>
-        <span class="prob-x" title="X-flare probability">X: ${r.x_flare_probability ?? '—'}%</span>
-      </div>
-    </div>
-  `).join('');
+  list.replaceChildren(...regions.map(r => {
+    const probs = el('div', 'region-probs');
+    probs.append(
+      el('span', 'prob-c', `C: ${r.c_flare_probability ?? '—'}%`, 'C-flare probability'),
+      el('span', 'prob-m', `M: ${r.m_flare_probability ?? '—'}%`, 'M-flare probability'),
+      el('span', 'prob-x', `X: ${r.x_flare_probability ?? '—'}%`, 'X-flare probability'),
+    );
+
+    const row = el('div', 'region-row');
+    row.append(
+      el('div', 'region-id', `AR${r.region}`),
+      el('div', 'region-loc', r.location || '—'),
+      el('div', 'region-class', r.spot_class || '—', r.spot_class ? decodeMcIntosh(r.spot_class) : null),
+      probs,
+    );
+    return row;
+  }));
 }
 
 function setScales(scales) {
@@ -355,21 +381,28 @@ function setSuvi(wl) {
   img.onerror = () => { overlay.textContent = 'Image unavailable'; };
 
   if (wl === 'HMI') {
-    img.src = `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
+    img.src = SDO_HMI_URL();
     credit.textContent = IMAGE_CREDIT.hmi + ' — click image for labelled full-size view';
     img.style.cursor = 'zoom-in';
     img.onclick = openLightbox;
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Open labelled full-size white light image');
   } else {
     img.src = SUVI_URL(wl);
     credit.textContent = IMAGE_CREDIT.suvi;
     img.style.cursor = '';
     img.onclick = null;
+    img.removeAttribute('tabindex');
+    img.removeAttribute('role');
+    img.removeAttribute('aria-label');
   }
 }
 
-function setUpdated() {
+function setUpdated(partial) {
   const now = new Date();
-  document.getElementById('last-updated').textContent = now.toUTCString();
+  document.getElementById('last-updated').textContent =
+    now.toUTCString() + (partial ? ' (some feeds unavailable)' : '');
 }
 
 // ── Planetary K index ─────────────────────────────────────────────────────────
@@ -523,9 +556,17 @@ async function fetchJSON(path) {
 }
 
 async function fetchForecastDiscussion() {
-  const res = await fetch(`${SWPC}/text/discussion.txt`);
-  if (!res.ok) return;
-  const raw = await res.text();
+  let raw;
+  try {
+    const res = await fetch(`${SWPC}/text/discussion.txt`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for discussion.txt`);
+    raw = await res.text();
+  } catch (err) {
+    console.error('Could not fetch forecast discussion:', err);
+    showUnavailable('forecast');
+    return;
+  }
+  loaded.add('forecast');
 
   const lines = raw.split('\n');
   const issued = (lines.find(l => l.startsWith(':Issued:')) || '').replace(':Issued:', '').trim();
@@ -642,35 +683,101 @@ function drawProtonChart(readings, currentFlux) {
   svg.appendChild(dot);
 }
 
-async function refresh() {
-  try {
-    const [xrays, protons, regions, scales, kpIndex] = await Promise.all([
-      fetchJSON('/json/goes/primary/xrays-6-hour.json'),
-      fetchJSON('/json/goes/primary/integral-protons-6-hour.json'),
-      fetchJSON('/json/solar_regions.json'),
-      fetchJSON('/products/noaa-scales.json'),
-      fetchJSON('/products/noaa-planetary-k-index.json'),
-    ]);
+// ── Failure handling ──────────────────────────────────────────────────────────
 
-    // X-ray: use the latest 0.1–0.8nm reading
-    const longBand = xrays.filter(r => r.energy === '0.1-0.8nm');
-    const latestFlux = longBand[longBand.length - 1]?.flux ?? 1e-8;
-    const fluxInfo = setFlare(latestFlux, longBand);
+const UNAVAILABLE = 'Data unavailable — will retry in a few minutes.';
 
-    // Regions API returns weeks of history — keep only the most recent date
-    const latestDate = regions.reduce((max, r) => r.observed_date > max ? r.observed_date : max, '');
-    const todayRegions = regions.filter(r => r.observed_date === latestDate);
+// Cards that have shown real data at least once. If a later refresh fails, they keep the
+// last good values rather than being blanked; only cards that never loaded show an error.
+const loaded = new Set();
 
-    setProton(protons);
-    setRegions(todayRegions);
-    setScales(scales);
-    setKp(kpIndex);
-    setRating(calcRating(todayRegions, fluxInfo));
-    setUpdated();
-
-  } catch (err) {
-    console.error('Data fetch error:', err);
+function showUnavailable(card) {
+  if (loaded.has(card)) return;
+  const text = (id, value) => { document.getElementById(id).textContent = value; };
+  switch (card) {
+    case 'flare':
+      text('flare-class', '—');
+      text('flare-desc', UNAVAILABLE);
+      break;
+    case 'proton':
+      text('proton-level', '—');
+      text('proton-desc', UNAVAILABLE);
+      break;
+    case 'regions':
+      document.getElementById('regions-list').replaceChildren(el('div', 'no-regions', UNAVAILABLE));
+      break;
+    case 'scales':
+      ['scale-r', 'scale-s', 'scale-g'].forEach(id => text(id, '—'));
+      text('scale-r-prob', UNAVAILABLE);
+      break;
+    case 'kp':
+      text('kp-value', '—');
+      text('kp-label', UNAVAILABLE);
+      break;
+    case 'rating':
+      text('rating-label', 'Unavailable');
+      text('rating-detail', 'Needs the X-ray and active region feeds, which could not be loaded.');
+      break;
+    case 'forecast':
+      text('forecast-text', UNAVAILABLE);
+      break;
   }
+}
+
+// Render one card from one feed. A failure (network or unexpected data) only affects that card.
+function renderCard(card, result, render) {
+  if (result.status === 'fulfilled') {
+    try {
+      const out = render(result.value);
+      loaded.add(card);
+      return out;
+    } catch (err) {
+      console.error(`Could not render ${card}:`, err);
+    }
+  } else {
+    console.error(`Could not fetch ${card}:`, result.reason);
+  }
+  showUnavailable(card);
+  return undefined;
+}
+
+async function refresh() {
+  const [xrays, protons, regions, scales, kpIndex] = await Promise.allSettled([
+    fetchJSON('/json/goes/primary/xrays-6-hour.json'),
+    fetchJSON('/json/goes/primary/integral-protons-6-hour.json'),
+    fetchJSON('/json/solar_regions.json'),
+    fetchJSON('/products/noaa-scales.json'),
+    fetchJSON('/products/noaa-planetary-k-index.json'),
+  ]);
+
+  // X-ray: use the latest 0.1–0.8nm reading
+  const fluxInfo = renderCard('flare', xrays, data => {
+    const longBand = data.filter(r => r.energy === '0.1-0.8nm');
+    const latestFlux = longBand[longBand.length - 1]?.flux ?? 1e-8;
+    return setFlare(latestFlux, longBand);
+  });
+
+  // Regions API returns weeks of history — keep only the most recent date
+  const todayRegions = renderCard('regions', regions, data => {
+    const latestDate = data.reduce((max, r) => r.observed_date > max ? r.observed_date : max, '');
+    const today = data.filter(r => r.observed_date === latestDate);
+    setRegions(today);
+    return today;
+  });
+
+  renderCard('proton', protons, setProton);
+  renderCard('scales', scales, setScales);
+  renderCard('kp', kpIndex, setKp);
+
+  // The rating combines two feeds, so it needs both.
+  const ratingInput = fluxInfo && todayRegions
+    ? { status: 'fulfilled', value: null }
+    : { status: 'rejected', reason: 'missing X-ray or region data' };
+  renderCard('rating', ratingInput, () => setRating(calcRating(todayRegions, fluxInfo)));
+
+  const results = [xrays, protons, regions, scales, kpIndex];
+  const failed = results.filter(r => r.status === 'rejected').length;
+  if (failed < results.length) setUpdated(failed > 0);
 }
 
 // ── Wavelength picker ─────────────────────────────────────────────────────────
@@ -688,11 +795,33 @@ document.querySelectorAll('.wl-btn').forEach(btn => {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 
-setSuvi(currentWl);
-refresh();
-fetchForecastDiscussion();
-fetchAurora();
-setInterval(refresh, 5 * 60 * 1000);
-setInterval(fetchForecastDiscussion, 60 * 60 * 1000);
-setInterval(fetchAurora, 10 * 60 * 1000);
-setInterval(() => setSuvi(currentWl), 60 * 1000);
+// Run fn now and then every `ms`, but only while the tab is visible: a background tab
+// doesn't poll NOAA. When the tab comes back, anything overdue runs straight away.
+const pollers = [];
+
+function every(ms, fn) {
+  const poller = { ms, fn, last: Date.now() };
+  pollers.push(poller);
+  fn();
+  setInterval(() => {
+    if (document.hidden) return;
+    poller.last = Date.now();
+    fn();
+  }, ms);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const now = Date.now();
+  pollers.forEach(p => {
+    if (now - p.last >= p.ms) {
+      p.last = now;
+      p.fn();
+    }
+  });
+});
+
+every(5 * 60 * 1000, refresh);
+every(60 * 60 * 1000, fetchForecastDiscussion);
+every(10 * 60 * 1000, fetchAurora);
+every(60 * 1000, () => setSuvi(currentWl));
