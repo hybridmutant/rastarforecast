@@ -59,6 +59,18 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 No build step, no dependencies, no server-side code.
 
+### With Docker
+
+The image is nginx serving the static files on port 80. Compose maps it to port 8000:
+
+```bash
+docker compose up -d --build     # then open http://localhost:8000
+docker compose down
+```
+
+To run it on a remote Docker host, point compose at it with a context, e.g.
+`docker --context <name> compose up -d --build`. The image is built and run on that host.
+
 ## Planned features
 
 - Atmospheric seeing forecast by location
