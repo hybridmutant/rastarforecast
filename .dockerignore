@@ -1,9 +1,0 @@
-.git
-.claude
-.vscode
-.idea
-README.md
-Dockerfile
-compose.yaml
-*.env
-.env*
