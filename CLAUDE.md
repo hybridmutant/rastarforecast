@@ -33,4 +33,4 @@ Plain browser JS, one global script, no modules. `index.html` holds the static c
 - Feed data must never go through `innerHTML`; build DOM with the `el(tag, className, text, title)` helper or `textContent`.
 - Don't hard-code GOES satellite numbers. NOAA reassigns "primary" between satellites (SUVI and the X-ray/proton feeds can come from different ones), so use the `primary` URL paths and show the satellite from each reading's `satellite` field.
 - The regions feed returns weeks of history; only entries with the latest `observed_date` are used.
-- The README's feature list is user-facing; update it when adding or changing a card (it currently omits the Kp and aurora cards).
+- The README's feature list is user-facing; update it when adding or changing a card.
