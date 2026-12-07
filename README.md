@@ -33,6 +33,18 @@ A solar imaging forecast dashboard for astrophotographers. Shows real-time space
 
 - Current G/S/R scale levels with 24-hour forecasts
 
+### Planetary K index
+
+- Current Kp value, colour-coded by storm level, with the geomagnetic condition (Quiet to Extreme Storm, G1–G5)
+- Rough latitude where aurora may be visible
+- 24-hour bar chart of 3-hour Kp intervals
+- Link to full NOAA Kp history
+
+### Aurora oval forecast
+
+- Live NOAA Ovation model aurora oval image, switchable between northern and southern hemispheres — click for full size
+- Forecast time for the current image, refreshes every 10 minutes
+
 ### NOAA Forecast Discussion
 
 - Live narrative forecast text from NOAA SWPC, refreshes hourly
@@ -43,7 +55,7 @@ All data is open and freely available — no API keys or registration required.
 
 | Source | Data |
 | --- | --- |
-| [NOAA SWPC](https://www.swpc.noaa.gov) | X-ray flux, proton flux, space weather scales, solar regions, forecast discussion |
+| [NOAA SWPC](https://www.swpc.noaa.gov) | X-ray flux, proton flux, space weather scales, solar regions, planetary K index, aurora oval forecast (Ovation model), forecast discussion |
 | [NOAA GOES SUVI](https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi) | EUV solar imagery (304, 171, 195, 131 Å) |
 | [NASA SDO/HMI](https://sdo.gsfc.nasa.gov) | White light continuum solar imagery |
 
