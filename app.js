@@ -14,7 +14,7 @@ const SDO_HMI_URL = () =>
   `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
 
 const IMAGE_CREDIT = {
-  suvi: 'Image: NOAA/GOES-18 SUVI — updates every ~1 minute during activity',
+  suvi: 'Image: NOAA GOES SUVI (primary satellite) — updates every ~1 minute during activity',
   hmi:  'Image: NASA/SDO HMI white light continuum — updates every ~15 minutes',
 };
 
@@ -78,6 +78,13 @@ function setRating({ stars, label, detail }) {
   document.getElementById('rating-stars').style.color = colours[stars];
 }
 
+// Each GOES reading says which satellite it came from. NOAA moves "primary" between
+// satellites now and then, so show the live number rather than hard-coding one.
+function setSatellite(id, readings) {
+  const sat = readings && readings[readings.length - 1]?.satellite;
+  document.getElementById(id).textContent = sat ? ` · GOES-${sat}` : '';
+}
+
 function setFlare(flux, readings) {
   const info = classifyFlux(flux);
   const sub = fluxSubclass(flux, info);
@@ -94,6 +101,7 @@ function setFlare(flux, readings) {
   document.getElementById('flare-desc').textContent = desc[info.cls];
 
   if (readings) drawXrayChart(readings, flux);
+  setSatellite('xray-sat', readings);
   return info;
 }
 
@@ -598,6 +606,7 @@ function setProton(readings) {
   document.getElementById('proton-desc').textContent = desc;
 
   drawProtonChart(band, latest);
+  setSatellite('proton-sat', band);
 }
 
 function drawProtonChart(readings, currentFlux) {

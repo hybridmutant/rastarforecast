@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rastarforecast — Solar Imaging Dashboard</title>
-  <meta name="description" content="Live solar imaging forecast for astrophotographers: X-ray flares, proton flux, active regions, GOES-18 SUVI and SDO imagery, Kp index and aurora oval, from NOAA and NASA data.">
+  <meta name="description" content="Live solar imaging forecast for astrophotographers: X-ray flares, proton flux, active regions, GOES SUVI and SDO imagery, Kp index and aurora oval, from NOAA and NASA data.">
   <meta name="theme-color" content="#0a0c10">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Rastarforecast — Solar Imaging Dashboard">
@@ -19,7 +19,7 @@
     <div class="logo">
       <span class="logo-ra">Ra</span><span class="logo-rest">starforecast</span>
     </div>
-    <div class="tagline">Solar imaging conditions — live from GOES-18</div>
+    <div class="tagline">Solar imaging conditions — live from NOAA GOES</div>
     <div class="last-updated">Updated: <span id="last-updated">—</span></div>
   </header>
 
@@ -44,7 +44,7 @@
       </div>
       <svg id="xray-chart" class="xray-chart" viewBox="0 0 400 80" preserveAspectRatio="none" aria-label="6-hour X-ray flux chart"></svg>
       <div class="xray-chart-footer">
-        <span class="xray-chart-label">6-hour history</span>
+        <span class="xray-chart-label">6-hour history<span id="xray-sat"></span></span>
         <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/goes-x-ray-flux" target="_blank" rel="noopener">Full history ↗</a>
       </div>
     </section>
@@ -58,7 +58,7 @@
       </div>
       <svg id="proton-chart" class="xray-chart" viewBox="0 0 400 80" preserveAspectRatio="none" aria-label="6-hour proton flux chart"></svg>
       <div class="xray-chart-footer">
-        <span class="xray-chart-label">6-hour history</span>
+        <span class="xray-chart-label">6-hour history<span id="proton-sat"></span></span>
         <a class="xray-chart-link" href="https://www.swpc.noaa.gov/products/goes-proton-flux" target="_blank" rel="noopener">Full history ↗</a>
       </div>
     </section>
@@ -79,7 +79,7 @@
 
     <!-- SUVI imagery -->
     <section class="card image-card">
-      <h2>Live Sun Image — GOES-18 SUVI</h2>
+      <h2>Live Sun Image — GOES SUVI</h2>
       <div class="wavelength-picker">
         <button class="wl-btn wl-btn--sdo" data-wl="HMI">White light <span class="wl-hint">SDO/HMI</span></button>
         <span class="wl-divider"></span>
@@ -89,10 +89,10 @@
         <button class="wl-btn" data-wl="131">131 Å <span class="wl-hint">flare plasma</span></button>
       </div>
       <div class="suvi-wrap">
-        <img id="suvi-img" src="" alt="GOES-18 SUVI solar image" />
+        <img id="suvi-img" src="" alt="GOES SUVI solar image" />
         <div class="suvi-overlay" id="suvi-overlay">Loading image…</div>
       </div>
-      <div class="image-credit" id="image-credit">Image: NOAA/GOES-18 SUVI — updates every ~1 minute during activity</div>
+      <div class="image-credit" id="image-credit">Image: NOAA GOES SUVI (primary satellite) — updates every ~1 minute during activity</div>
     </section>
 
     <!-- Planetary K index -->
@@ -161,7 +161,7 @@
 
   <footer>
     <p>
-      Space weather data, GOES-18 SUVI imagery, and aurora oval forecast (Ovation model) provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>. &nbsp;·&nbsp;
+      Space weather data, GOES SUVI imagery, and aurora oval forecast (Ovation model) provided by <a href="https://www.swpc.noaa.gov" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>. &nbsp;·&nbsp;
       White light solar imagery provided by <a href="https://sdo.gsfc.nasa.gov" target="_blank" rel="noopener">NASA Solar Dynamics Observatory</a> (SDO/HMI).
     </p>
     <p>Not affiliated with or endorsed by NOAA or NASA. Auto-refreshes every 5 minutes.</p>
