@@ -571,6 +571,7 @@ async function fetchForecastDiscussion() {
     raw = await res.text();
   } catch (err) {
     console.error('Could not fetch forecast discussion:', err);
+    reportFailure('forecast', 'fetch');
     showUnavailable('forecast');
     return;
   }
@@ -733,6 +734,15 @@ function showUnavailable(card) {
   }
 }
 
+// Tell the site's own access logs that a card failed in this browser. The feeds are fetched
+// from NOAA directly, so this is the only way a failure shows up anywhere but the console.
+// /beacon.gif doesn't exist: the request is refused, but CloudFront logs its path and query.
+// It's an image, not fetch(), because the CSP allows same-origin images but limits fetch to NOAA.
+// reason is 'fetch' (network or HTTP error) or 'render' (the data wasn't the expected shape).
+function reportFailure(card, reason) {
+  new Image().src = `/beacon.gif?card=${encodeURIComponent(card)}&reason=${reason}`;
+}
+
 // Render one card from one feed. A failure (network or unexpected data) only affects that card.
 function renderCard(card, result, render) {
   if (result.status === 'fulfilled') {
@@ -742,9 +752,12 @@ function renderCard(card, result, render) {
       return out;
     } catch (err) {
       console.error(`Could not render ${card}:`, err);
+      reportFailure(card, 'render');
     }
   } else {
     console.error(`Could not fetch ${card}:`, result.reason);
+    // The rating has no feed of its own; the X-ray or regions card has already reported.
+    if (card !== 'rating') reportFailure(card, 'fetch');
   }
   showUnavailable(card);
   return undefined;
