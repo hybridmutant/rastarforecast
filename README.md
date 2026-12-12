@@ -22,7 +22,7 @@ A solar imaging forecast dashboard for astrophotographers. Shows real-time space
 
 ### Solar imagery
 
-- Live GOES SUVI images (from NOAA's primary GOES satellite) in four EUV wavelengths: 304 Å (chromosphere), 171 Å (corona), 195 Å (hot corona), 131 Å (flare plasma)
+- Live GOES SUVI images (from NOAA's primary GOES satellite) in four EUV wavelengths: 304 Å (chromosphere), 171 Å (corona), 195 Å (hot corona), 131 Å (flare plasma) — click for a full-size 2048 px view from NASA SDO/AIA with active regions labelled (193 Å stands in for 195 Å)
 - NASA SDO/HMI white light image — click to open a full-size labelled view with active region positions projected using heliographic coordinates
 
 ### Active regions
@@ -58,6 +58,7 @@ All data is open and freely available — no API keys or registration required.
 | [NOAA SWPC](https://www.swpc.noaa.gov) | X-ray flux, proton flux, space weather scales, solar regions, planetary K index, aurora oval forecast (Ovation model), forecast discussion |
 | [NOAA GOES SUVI](https://www.swpc.noaa.gov/products/goes-solar-ultraviolet-imager-suvi) | EUV solar imagery (304, 171, 195, 131 Å) |
 | [NASA SDO/HMI](https://sdo.gsfc.nasa.gov) | White light continuum solar imagery |
+| [NASA SDO/AIA](https://sdo.gsfc.nasa.gov) | Full-size EUV solar imagery (304, 171, 193, 131 Å) |
 
 This project is not affiliated with or endorsed by NOAA or NASA.
 

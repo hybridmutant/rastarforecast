@@ -1,9 +1,10 @@
 const SWPC = 'https://services.swpc.noaa.gov';
 
-// SDO HMI 1024×1024 image geometry
-const HMI_CX = 512;
-const HMI_CY = 512;
-const HMI_R  = 490;
+// Solar disk geometry for the lightbox images, in the label SVG's 1024×1024
+// viewBox units. A ~975″ solar radius is ~483 px in HMI's 1024×1024 image at
+// 2.016″/px, and ~812 px in AIA's 2048×2048 at 1.2″/px: 406 units once scaled.
+const HMI_DISK = { cx: 512, cy: 512, r: 483 };
+const AIA_DISK = { cx: 512, cy: 512, r: 406 };
 
 let lastRegions = [];
 
@@ -12,6 +13,12 @@ const SUVI_URL = wl =>
 
 const SDO_HMI_URL = () =>
   `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg?_=${Date.now()}`;
+
+// Full-size view of the EUV wavelengths uses SDO/AIA's 2048×2048 images, which
+// are sharper than SUVI's 1280×1280. AIA has no 195 Å channel; 193 Å is closest.
+const AIA_CHANNEL = { '304': '0304', '171': '0171', '195': '0193', '131': '0131' };
+const SDO_AIA_URL = ch =>
+  `https://sdo.gsfc.nasa.gov/assets/img/latest/latest_2048_${ch}.jpg?_=${Date.now()}`;
 
 const IMAGE_CREDIT = {
   suvi: 'Image: NOAA GOES SUVI (primary satellite) — updates every ~1 minute during activity',
@@ -208,17 +215,17 @@ function parseLocation(loc) {
   return { lat, lon };
 }
 
-function heliographicToPixel(lat, lon) {
+function heliographicToPixel(lat, lon, disk) {
   const latR = lat * Math.PI / 180;
   const lonR = lon * Math.PI / 180;
   return {
-    x: HMI_CX + HMI_R * Math.sin(lonR) * Math.cos(latR),
-    y: HMI_CY - HMI_R * Math.sin(latR),
+    x: disk.cx + disk.r * Math.sin(lonR) * Math.cos(latR),
+    y: disk.cy - disk.r * Math.sin(latR),
   };
 }
 
 
-function drawARLabels(svg, regions) {
+function drawARLabels(svg, regions, disk) {
   svg.innerHTML = '';
   if (!regions || regions.length === 0) return;
   const NS = 'http://www.w3.org/2000/svg';
@@ -230,9 +237,9 @@ function drawARLabels(svg, regions) {
   const items = notable.map(r => {
     const pos = parseLocation(r.location);
     if (!pos) return null;
-    const { x, y } = heliographicToPixel(pos.lat, pos.lon);
-    const anchor = x > HMI_CX ? 'end' : 'start';
-    return { r, cx: x, cy: y, x: x > HMI_CX ? x - 16 : x + 16, y: y - 16, anchor };
+    const { x, y } = heliographicToPixel(pos.lat, pos.lon, disk);
+    const anchor = x > disk.cx ? 'end' : 'start';
+    return { r, cx: x, cy: y, x: x > disk.cx ? x - 16 : x + 16, y: y - 16, anchor };
   }).filter(Boolean);
 
   items.forEach(({ r, cx, cy, x, y, anchor }) => {
@@ -247,12 +254,39 @@ function drawARLabels(svg, regions) {
 }
 
 function openLightbox() {
-  const lb    = document.getElementById('ar-lightbox');
-  const img   = document.getElementById('ar-lightbox-img');
-  const svg   = document.getElementById('ar-lightbox-svg');
+  const lb      = document.getElementById('ar-lightbox');
+  const img     = document.getElementById('ar-lightbox-img');
+  const svg     = document.getElementById('ar-lightbox-svg');
+  const caption = document.getElementById('ar-lightbox-caption');
+  const close   = ' · click outside to close';
+  const wl      = currentWl;
 
-  img.src = SDO_HMI_URL();
-  drawARLabels(svg, lastRegions);
+  img.onerror = null;
+  img.src = '';
+  if (wl === 'HMI') {
+    lb.classList.remove('ar-lightbox--euv');
+    lb.setAttribute('aria-label', 'White light solar image with active region labels');
+    img.alt = 'SDO/HMI white light full size';
+    caption.textContent = 'SDO/HMI white light — active regions labelled by M-flare probability' + close;
+    img.src = SDO_HMI_URL();
+    drawARLabels(svg, lastRegions, HMI_DISK);
+  } else {
+    const ch = AIA_CHANNEL[wl];
+    lb.classList.add('ar-lightbox--euv');
+    lb.setAttribute('aria-label', `${wl} Å solar image with active region labels`);
+    img.alt = `SDO/AIA ${parseInt(ch)} Å full size`;
+    caption.textContent = `SDO/AIA ${parseInt(ch)} Å, 2048 px — active regions labelled by M-flare probability` + close;
+    // If SDO's image fails, fall back to the GOES SUVI image shown in the card.
+    img.onerror = () => {
+      img.onerror = null;
+      img.alt = `GOES SUVI ${wl} Å full size`;
+      caption.textContent = `GOES SUVI ${wl} Å, 1280 px (SDO image unavailable)` + close;
+      svg.replaceChildren();  // the labels are placed for AIA's disk, not SUVI's
+      img.src = SUVI_URL(wl);
+    };
+    img.src = SDO_AIA_URL(ch);
+    drawARLabels(svg, lastRegions, AIA_DISK);
+  }
   lb.classList.add('open');
   lb.focus();
   document.addEventListener('keydown', closeLightboxOnEsc);
@@ -265,9 +299,9 @@ function closeLightbox() {
   document.getElementById('suvi-img').focus();
 }
 
-// Enter or Space on the white-light image opens the lightbox, like a click.
+// Enter or Space on the image opens the lightbox, like a click.
 document.getElementById('suvi-img').addEventListener('keydown', e => {
-  if (currentWl === 'HMI' && (e.key === 'Enter' || e.key === ' ')) {
+  if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     openLightbox();
   }
@@ -388,22 +422,19 @@ function setSuvi(wl) {
   img.onload = () => { overlay.style.display = 'none'; };
   img.onerror = () => { overlay.textContent = 'Image unavailable'; };
 
+  img.style.cursor = 'zoom-in';
+  img.onclick = openLightbox;
+  img.tabIndex = 0;
+  img.setAttribute('role', 'button');
+
   if (wl === 'HMI') {
     img.src = SDO_HMI_URL();
     credit.textContent = IMAGE_CREDIT.hmi + ' — click image for labelled full-size view';
-    img.style.cursor = 'zoom-in';
-    img.onclick = openLightbox;
-    img.tabIndex = 0;
-    img.setAttribute('role', 'button');
     img.setAttribute('aria-label', 'Open labelled full-size white light image');
   } else {
     img.src = SUVI_URL(wl);
-    credit.textContent = IMAGE_CREDIT.suvi;
-    img.style.cursor = '';
-    img.onclick = null;
-    img.removeAttribute('tabindex');
-    img.removeAttribute('role');
-    img.removeAttribute('aria-label');
+    credit.textContent = IMAGE_CREDIT.suvi + ' — click image for labelled full-size SDO/AIA view';
+    img.setAttribute('aria-label', `Open full-size ${wl} Å image`);
   }
 }
 

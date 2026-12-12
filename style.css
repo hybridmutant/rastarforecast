@@ -489,6 +489,9 @@ main {
   border-radius: 50%;
 }
 
+/* EUV images show the corona beyond the limb, so don't crop them to the disk. */
+.ar-lightbox--euv .ar-lightbox-inner img { border-radius: 8px; }
+
 .ar-lightbox-svg {
   position: absolute;
   inset: 0;
@@ -611,7 +614,7 @@ footer a:hover { text-decoration: underline; }
   .region-probs { grid-column: 1 / -1; }
 }
 
-/* Keyboard focus: show a ring on the clickable white-light image; the lightbox itself
+/* Keyboard focus: show a ring on the clickable sun image; the lightbox itself
    only takes focus so Escape works, so it needs no ring. */
 #suvi-img:focus-visible {
   outline: 2px solid var(--accent, #d4a017);
