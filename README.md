@@ -1,6 +1,25 @@
+<div align="center">
+
+<img src="favicon.svg" alt="" width="96" height="96">
+
 # Rastarforecast
 
-A solar imaging forecast dashboard for astrophotographers. Shows real-time space weather data so you know whether the sun is worth imaging right now and what to look for.
+**Is the sun worth imaging right now?**
+
+A live solar space-weather dashboard for astrophotographers.
+
+### [☀️ Open the live dashboard → rsft.interstellarcatflap.net](https://rsft.interstellarcatflap.net)
+
+![Static site](https://img.shields.io/badge/static_site-no_build-f5a623?style=flat-square)
+![No dependencies](https://img.shields.io/badge/dependencies-none-f5a623?style=flat-square)
+![No API keys](https://img.shields.io/badge/API_keys-none-f5a623?style=flat-square)
+![Data: NOAA & NASA](https://img.shields.io/badge/data-NOAA_%26_NASA-1f6feb?style=flat-square)
+
+</div>
+
+---
+
+Rastarforecast pulls real-time X-ray flux, proton flux, active regions, Kp and aurora forecasts, and live EUV and white-light imagery straight from NOAA and NASA into your browser, so you know whether the sun is worth imaging and what to look for.
 
 ## What it shows
 
@@ -77,3 +96,7 @@ No build step, no dependencies, no server-side code.
 - Atmospheric seeing forecast by location
 - Alert notifications for M/X flares
 - Multiple day forecast view
+
+## License
+
+[MIT](LICENSE). The NOAA and NASA data shown on the dashboard is public data from those agencies and isn't covered by this licence.
