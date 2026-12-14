@@ -624,3 +624,12 @@ footer a:hover { text-decoration: underline; }
 .ar-lightbox:focus {
   outline: none;
 }
+
+/* 404.html: one full-width card instead of the dashboard grid */
+main.notfound {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  align-content: start;
+}
+.logo-link { text-decoration: none; }
+.notfound a { color: var(--ra-gold); }

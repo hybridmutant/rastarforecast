@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A static, client-side solar space-weather dashboard for astrophotographers. Three source files (`index.html`, `app.js`, `style.css`) plus `favicon.svg`. There is no build step, no package manager, no dependencies, no tests, no linter, and no server-side code: the browser fetches all data directly from public NOAA SWPC and NASA SDO endpoints (no API keys).
+A static, client-side solar space-weather dashboard for astrophotographers. Three source files (`index.html`, `app.js`, `style.css`) plus `favicon.svg` and `favicon.ico` (the same sun, for browsers that ask for `/favicon.ico`), and `404.html`, which CloudFront serves for every missing path (so its links are root-relative). There is no build step, no package manager, no dependencies, no tests, no linter, and no server-side code: the browser fetches all data directly from public NOAA SWPC and NASA SDO endpoints (no API keys).
 
 **It stays a static site.** Production is S3 behind CloudFront, so features must work as plain files fetched by the browser: no backend, no server-side rendering, no proxy for the data feeds. Assets are referenced by fixed names (`app.js`, `style.css`), so CloudFront can serve stale copies after a deploy unless the cache is invalidated.
 
