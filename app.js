@@ -767,7 +767,7 @@ function showUnavailable(card) {
 
 // Tell the site's own access logs that a card failed in this browser. The feeds are fetched
 // from NOAA directly, so this is the only way a failure shows up anywhere but the console.
-// /beacon.gif doesn't exist: the request is refused, but CloudFront logs its path and query.
+// /beacon.gif doesn't exist: the request gets a 404, but CloudFront logs its path and query.
 // It's an image, not fetch(), because the CSP allows same-origin images but limits fetch to NOAA.
 // reason is 'fetch' (network or HTTP error) or 'render' (the data wasn't the expected shape).
 function reportFailure(card, reason) {
