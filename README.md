@@ -8,7 +8,7 @@
 
 A live solar space-weather dashboard for astrophotographers.
 
-### [☀️ Open the live dashboard → rsft.interstellarcatflap.net](https://rsft.interstellarcatflap.net)
+### [☀️ Open the live dashboard → rsfc.interstellarcatflap.net](https://rsfc.interstellarcatflap.net)
 
 ![Static site](https://img.shields.io/badge/static_site-no_build-f5a623?style=flat-square)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-f5a623?style=flat-square)
